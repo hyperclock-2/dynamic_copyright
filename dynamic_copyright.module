@@ -11,7 +11,7 @@ function dynamic_copyright_block_info() {
   $blocks['copyright'] = array(
     'info' => t('Dynamic Copyright'),
     'description' => t('Dynamic copyright years display'),
-    'cache' => BACKDROP_CACHE_GLOBAL,
+    'cache' => BACKDROP_NO_CACHE,
   );
   return $blocks;
 }
@@ -30,6 +30,12 @@ function dynamic_copyright_block_view($delta = '') {
     $show_range = $config->get('show_range');
     $site_name = config_get('system.core', 'site_name');
     
+    $alignment = $config->get('alignment');
+    $classes = 'dynamic-copyright';
+    if (in_array($alignment, array('left', 'center', 'right'), TRUE)) {
+      $classes .= ' dynamic-copyright--' . $alignment;
+    }
+
     // Build copyright text based on settings
     if ($show_range && !empty($start_year) && $current_year > $start_year) {
       $years = "$start_year-$current_year";
@@ -39,7 +45,10 @@ function dynamic_copyright_block_view($delta = '') {
     
     $block['subject'] = '';
     $block['content'] = array(
-      '#markup' => '<div class="dynamic-copyright">&copy; ' . $years . ' ' . $site_name . '</div>',
+      '#markup' => '<div class="' . $classes . '">&copy; ' . check_plain($years) . ' ' . check_plain($site_name) . ' | ' . t('All rights reserved.') . '</div>',
+      '#attached' => array(
+        'css' => array(backdrop_get_path('module', 'dynamic_copyright') . '/css/dynamic_copyright.css'),
+      ),
     );
   }
   
@@ -74,7 +83,7 @@ function dynamic_copyright_settings_form($form, &$form_state) {
     '#type' => 'checkbox',
     '#title' => t('Show year range'),
     '#default_value' => isset($show_range) ? $show_range : TRUE,
-    '#description' => t('Show as "2020-2025". Uncheck to show only current year "2025".'),
+    '#description' => t('Show the start year and current year together. Uncheck for the current year only.'),
   );
   
   $form['start_year'] = array(
@@ -91,6 +100,20 @@ function dynamic_copyright_settings_form($form, &$form_state) {
     ),
   );
   
+  $alignment = $config->get('alignment');
+  $form['alignment'] = array(
+    '#type' => 'radios',
+    '#title' => t('Alignment'),
+    '#options' => array(
+      'default' => t('Theme default'),
+      'left' => t('Left'),
+      'center' => t('Center'),
+      'right' => t('Right'),
+    ),
+    '#default_value' => in_array($alignment, array('left', 'center', 'right'), TRUE) ? $alignment : 'default',
+    '#description' => t('Align the notice within its block. Theme default keeps your existing styling.'),
+  );
+
   $form['actions']['#type'] = 'actions';
   $form['actions']['submit'] = array(
     '#type' => 'submit',
@@ -107,6 +130,7 @@ function dynamic_copyright_settings_form_submit($form, &$form_state) {
   $config = config('dynamic_copyright.settings');
   $config->set('show_range', $form_state['values']['show_range']);
   $config->set('start_year', $form_state['values']['start_year']);
+  $config->set('alignment', $form_state['values']['alignment']);
   $config->save();
   
   backdrop_set_message(t('The configuration options have been saved.'));

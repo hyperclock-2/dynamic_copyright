@@ -1,0 +1,4 @@
+/* Leave the original wrapper untouched for Theme default. */
+.dynamic-copyright.dynamic-copyright--left { text-align: left; }
+.dynamic-copyright.dynamic-copyright--center { text-align: center; }
+.dynamic-copyright.dynamic-copyright--right { text-align: right; }

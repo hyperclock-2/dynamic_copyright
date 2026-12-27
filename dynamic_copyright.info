@@ -1,16 +1,15 @@
 name = Dynamic Copyright
-description = Automatic copyright year updates with start year configuration. Part of Max Elements Toolbox.
-package = System
+description = Automatic copyright year updates with year range and alignment settings. Part of ZentriGate Toolbox.
+package = ZentriGate
 core = 1.x
 backdrop = 1.x
 
 tags[] = copyright
-tags[] = dates  
 tags[] = dates
 
 configure = admin/config/system/dynamic-copyright
 
 ; Maintainer
-maintainers[hyperclock-2] = Max Elements
+maintainers[hyperclock-2] = ZentriGate
 maintainers_wanted = FALSE
 
